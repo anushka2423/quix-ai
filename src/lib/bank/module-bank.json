@@ -1931,7 +1931,7 @@
             }
           ],
           "answer": "B",
-          "explanation": "A functional requirement states what the agent does. Human approval before storage is behaviour. A is vague, C and D are constraints on the platform and data."
+          "explanation": "A functional requirement states what the agent does. Human approval before storage is behaviour. Being fast and accurate is vague, and the approved cloud provider and the EU data rule are constraints on the platform and data."
         },
         {
           "n": 5,
@@ -1956,7 +1956,7 @@
             }
           ],
           "answer": "C",
-          "explanation": "An infrastructure requirement is about where and on what the system runs. Processing in the EU is a deployment location. A is performance, B and D are functional."
+          "explanation": "An infrastructure requirement is about where and on what the system runs. Processing in the EU is a deployment location. Quick summaries are performance, while the prompt template and the human review are functional."
         },
         {
           "n": 6,

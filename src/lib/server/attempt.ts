@@ -1,12 +1,13 @@
 import type { AttemptAnswer, BankQuestion, OptionLabel, Resource } from "@/types/quiz";
-import { displayKeys, getBank, getBlueprint, getModuleQuizzes, presentOptions } from "@/lib/bank";
+import { displayKeys, explanationForSeed, getBank, getBlueprint, getModuleQuizzes, presentOptions } from "@/lib/bank";
 import { parseAnswer } from "@/lib/answers";
 import { computeResult } from "@/lib/scoring";
 import { isTrack } from "@/lib/blueprint";
 import type { ModeId, ResultSummary, TrackId } from "@/types/quiz";
 
-export function explanationFor(q: BankQuestion): string {
-  if (q.explanation) return q.explanation;
+/** The written explanation, with any per-option letters rewritten to the order this learner saw (see `seed`). */
+export function explanationFor(q: BankQuestion, seed: string): string {
+  if (q.explanation) return explanationForSeed(q, q.explanation, seed);
   const keys = parseAnswer(q.answer);
   const texts = keys.map((k) => q.options.find((o) => o.label === k)?.text).filter(Boolean);
   return `The correct ${keys.length > 1 ? "answers are" : "answer is"}: ${texts.join("; ")}.`;
@@ -60,7 +61,7 @@ export async function resultFromRequest(body: ResultRequest): Promise<ResultSumm
     answers,
     keysFor: (q) => displayKeys(q, body.seed),
     optionsFor: (q) => presentOptions(q, body.seed),
-    explain: explanationFor,
+    explain: (q) => explanationFor(q, body.seed),
     resourcesFor: (q) => (lessonLink.has(q.id) ? [lessonLink.get(q.id) as Resource] : (q.resources ?? [])),
     totalSeconds: Math.max(0, Math.round(Number(body.totalSeconds) || 0)),
     pausedIds: paused,

@@ -426,6 +426,28 @@ export function presentOptions(q: BankQuestion, seed: string): Option[] {
   return optionOrder(q, seed).map((orig, i) => ({ label: LABELS[i], text: q.options[orig].text }));
 }
 
+/** Splits a per-option explanation ("A: ... B: ... C: ...") into its option segments. */
+const OPTION_SEGMENT = /(?:^|\s)([A-F]): /g;
+
+/**
+ * Explanations written per option ("A: Incorrect... B: Correct...") name the options by their stored
+ * letters, but learners see the options shuffled. Rewrite each letter to the one displayed for this seed
+ * and put the segments in displayed order, so the explanation always reads A, B, C, D beside the options.
+ * Explanations that don't use that format are returned untouched.
+ */
+export function explanationForSeed(q: BankQuestion, explanation: string, seed: string): string {
+  const marks = [...explanation.matchAll(OPTION_SEGMENT)];
+  if (marks.length < 2 || marks.some((m) => !q.options.some((o) => o.label === m[1]))) return explanation;
+  if (explanation.slice(0, marks[0].index).trim() !== "") return explanation;
+  const shown = new Map(optionOrder(q, seed).map((orig, i) => [q.options[orig].label as string, LABELS[i]]));
+  const parts = marks.map((m, i) => ({
+    to: shown.get(m[1]) as string,
+    body: explanation.slice((m.index ?? 0) + m[0].length, i + 1 < marks.length ? marks[i + 1].index : undefined).trim(),
+  }));
+  if (parts.some((x) => !x.to)) return explanation;
+  return parts.sort((a, b) => a.to.localeCompare(b.to)).map((x) => `${x.to}: ${x.body}`).join(" ");
+}
+
 /** Correct labels as displayed for this seed. */
 export function displayKeys(q: BankQuestion, seed: string): OptionLabel[] {
   const order = optionOrder(q, seed);
