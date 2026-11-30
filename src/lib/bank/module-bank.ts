@@ -11,6 +11,20 @@ import level2Data from "./level-2.json";
  * Level 2 is also built in (level-2/1.md..5.md, npm run bank:level2) and used while the database holds none (levelFromCode).
  */
 
+/** The Skill Jar course behind each module, so every module-quiz explanation links to where to read more */
+const COURSE_BASE = "https://anthropic-partners.skilljar.com/path/claude-certified-developer-foundations";
+const COURSE_OF_MODULE: Record<number, { name: string; slug: string }> = {
+  1: { name: "MSO Foundations", slug: "mso-foundations" },
+  2: { name: "Production-Grade Prompting, Agents & Tool Use", slug: "production-grade-prompting-agents-tool-use" },
+  3: { name: "Claude Code, MCP & Integration", slug: "claude-code-mcp-integration" },
+  4: { name: "Production Engineering, Evals & Security", slug: "production-engineering-evals-security" },
+  5: { name: "Accelerators & IP Contribution", slug: "accelerators-ip-contribution" },
+};
+const courseLink = (module: number) => {
+  const c = COURSE_OF_MODULE[module];
+  return c ? [{ title: c.name, url: `${COURSE_BASE}/${c.slug}`, course: c.name }] : [];
+};
+
 /** Far above any database id, so the two can never collide */
 const ID_BASE = 9_000_000;
 
@@ -40,7 +54,7 @@ const toBank = (modules: RawModule[], idBase: number, level?: number): BankQuest
       guideVersion: "v1.0",
       submoduleName: moduleName(m.module),
       moduleOnly: true,
-      resources: [],
+      resources: courseLink(m.module),
       ...(level ? { level } : {}),
     }))
   );
@@ -84,7 +98,7 @@ export function levelFromDatabase(bank: BankQuestion[], level: number): { bank: 
     .filter((q) => q.track === "developer" && q.level === level && q.submoduleName != null && MODULE_OF_COURSE[q.submoduleName] != null)
     .map<BankQuestion>((q) => {
       const n = MODULE_OF_COURSE[q.submoduleName as string];
-      return { ...q, domain: `${moduleName(n)}: ${titles.get(n)}`, submoduleName: moduleName(n), moduleOnly: true, resources: [] };
+      return { ...q, domain: `${moduleName(n)}: ${titles.get(n)}`, submoduleName: moduleName(n), moduleOnly: true, resources: q.resources?.length ? q.resources : courseLink(n) };
     });
   if (!ofLevel.length) return null;
   return { bank: ofLevel, quizzes: quizzes(raw, ofLevel) };
