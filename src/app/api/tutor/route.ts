@@ -62,7 +62,7 @@ export async function POST(req: Request) {
   const docs = (domain?.docLinks ?? []).map((l) => `${l.title}: ${l.url}`).join("\n");
 
   const context = b.answered
-    ? `Question: ${q.question}\nOptions:\n${optionList}\nCorrect answer: ${displayKeys(q, b.seed).join(", ")}\nWritten explanation: ${explanationFor(q)}`
+    ? `Question: ${q.question}\nOptions:\n${optionList}\nCorrect answer: ${displayKeys(q, b.seed).join(", ")}\nWritten explanation: ${explanationFor(q, b.seed)}`
     : `Question (NOT yet answered by the learner): ${q.question}\nOptions:\n${optionList}\nYou are NOT given the answer. Give a hint about the concept being tested, never the answer or which option is right.`;
 
   const system = `You are the practice tutor on an independent Claude certification practice site (Associate and Developer exams). Skill: ${q.subSkill}. Domain: ${q.domain}. Objective: ${domain?.objective ?? ""}

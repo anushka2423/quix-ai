@@ -28,7 +28,7 @@ export async function POST(req: Request) {
     correct: credit === 1,
     credit,
     keys,
-    explanation: explanationFor(q),
+    explanation: explanationFor(q, b.seed),
     // In a module quiz the link names the lesson of that module the question belongs to
     resources: b.mode === "module" ? await moduleResourcesFor(q, typeof b.module === "string" ? b.module : undefined) : (q.resources ?? []),
   };

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildFromRows, displayKeys, presentOptions, rowsToBank } from "@/lib/bank";
+import { buildFromRows, displayKeys, explanationForSeed, presentOptions, rowsToBank } from "@/lib/bank";
 import { CODE_BANK as BANK, codeQuestion as getQuestion, codeTrackBank as trackBank } from "@/lib/bank/code-bank";
 import { TRACKS } from "@/lib/blueprint";
 import { allocate, buildDiagnostic, buildFullMock, chooseNext, shuffle } from "@/lib/sampling";
@@ -254,5 +254,26 @@ describe("blueprint from the database", () => {
     const { domains, bank } = buildFromRows([{ id: 1, title: "AI Product Thinking" }], [], [q(1, 1, "x")]);
     expect(domains.associate).toHaveLength(0);
     expect(bank).toHaveLength(0);
+  });
+});
+
+describe("explanations with per-option letters", () => {
+  const q = {
+    id: 1, track: "associate", domain: "d", subSkill: "s", difficulty: "Medium", question: "?",
+    options: [{ label: "A", text: "a" }, { label: "B", text: "b" }, { label: "C", text: "c" }, { label: "D", text: "d" }],
+    answer: "B", explanation: "A: Incorrect, x. B: Correct, y. C: Incorrect, z. D: Incorrect, w.",
+  } as unknown as Parameters<typeof presentOptions>[0];
+  it("names each option by the letter it is shown with, in shown order", () => {
+    for (const seed of ["s1", "s2", "s3", "s4"]) {
+      const shown = presentOptions(q, seed);
+      const out = explanationForSeed(q, q.explanation!, seed);
+      expect(out.match(/[A-D]: /g)).toEqual(["A: ", "B: ", "C: ", "D: "]);
+      const correct = out.match(/([A-D]): Correct/)![1];
+      expect(displayKeys(q, seed)).toEqual([correct]);
+      expect(shown.find((o) => o.label === correct)!.text).toBe("b");
+    }
+  });
+  it("leaves prose explanations untouched", () => {
+    expect(explanationForSeed(q, "A functional requirement states what the agent does.", "s1")).toBe("A functional requirement states what the agent does.");
   });
 });
